@@ -35,7 +35,11 @@ namespace HealthDiary.Web.Controllers
             ViewData["Search"] = search;
             ViewData["MinShoeSize"] = minShoeSize;
 
-            return View(query.ToList());
+            var patients = query.ToList();
+            ViewBag.PageTitle = "Реєстр пацієнтів (Step Lab)";
+            ViewData["TotalCount"] = patients.Count;
+
+            return View(patients);
         }
 
         // 2. GET-запит із примітивним параметром int? id + різні результати дій (BadRequest, NotFound, View)
@@ -107,6 +111,63 @@ namespace HealthDiary.Web.Controllers
 
             var bytes = Encoding.UTF8.GetBytes(content);
             return File(bytes, "text/plain; charset=utf-8", $"patient_{patient.Id}_steplab.txt");
+        }
+
+        // Редагування пацієнта (GET)
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (!id.HasValue)
+                return BadRequest();
+
+            var patient = await _repository.ReadSingleAsync<Patient>(p => p.Id == id.Value);
+            if (patient == null)
+                return NotFound();
+
+            return View(patient);
+        }
+
+        // Редагування пацієнта (POST)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Patient patient)
+        {
+            if (string.IsNullOrWhiteSpace(patient.FullName))
+            {
+                ModelState.AddModelError(nameof(Patient.FullName), "Вкажіть ПІБ пацієнта.");
+                return View(patient);
+            }
+
+            await _repository.UpdateAsync(patient);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Видалення пацієнта (GET — сторінка підтвердження)
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (!id.HasValue)
+                return BadRequest();
+
+            var patient = await _repository.ReadSingleAsync<Patient>(p => p.Id == id.Value);
+            if (patient == null)
+                return NotFound();
+
+            return View(patient);
+        }
+
+        // Видалення пацієнта (POST)
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var patient = await _repository.FirstOrDefaultAsync<Patient>(p => p.Id == id);
+            if (patient != null)
+            {
+                await _repository.RemoveAsync(patient);
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

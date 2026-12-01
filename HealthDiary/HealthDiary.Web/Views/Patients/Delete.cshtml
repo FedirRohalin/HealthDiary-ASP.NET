@@ -1,0 +1,20 @@
+﻿@model HealthDiary.Data.Models.Patient
+
+@{
+    ViewData["Title"] = "Видалення пацієнта";
+}
+
+<h2 class="mt-3 text-danger">Видалити пацієнта #@Model.Id?</h2>
+
+<div class="card w-50 mt-3 p-3 border-danger">
+    <p><strong>ПІБ:</strong> @Html.DisplayFor(m => m.FullName)</p>
+    <p><strong>Дата народження:</strong> @Model.DateOfBirth.ToString("dd.MM.yyyy")</p>
+    <p><strong>Розмір взуття:</strong> @Html.DisplayFor(m => m.ShoeSize)</p>
+    <p class="mb-0"><strong>Діагноз:</strong> @Html.DisplayFor(m => m.DiagnosisNotes)</p>
+</div>
+
+<form asp-action="Delete" method="post" class="mt-3">
+    @Html.HiddenFor(m => m.Id)
+    <button type="submit" class="btn btn-danger">Підтвердити видалення</button>
+    <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+</form>
