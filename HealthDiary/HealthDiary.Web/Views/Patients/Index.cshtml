@@ -1,13 +1,13 @@
 ﻿@model IEnumerable<HealthDiary.Data.Models.Patient>
 
 @{
-    ViewData["Title"] = "Пацієнти Step Lab";
+    ViewData["Title"] = ViewBag.PageTitle;
 }
 
-<h2 class="mt-3">Реєстр пацієнтів (Step Lab)</h2>
+<h2 class="mt-3">@ViewBag.PageTitle <span class="badge bg-secondary">@ViewData["TotalCount"]</span></h2>
 
 <div class="d-flex justify-content-between align-items-center my-3">
-    <a asp-action="Create" class="btn btn-success">Додати пацієнта</a>
+    @Html.ActionLink("Додати пацієнта", "Create", "Patients", null, new { @class = "btn btn-success" })
 
     <form asp-action="Index" method="get" class="d-flex gap-2">
         <input type="text" name="search" value="@ViewData["Search"]" class="form-control" placeholder="ПІБ або діагноз..." />
@@ -17,34 +17,10 @@
     </form>
 </div>
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Id</th>
-            <th>ПІБ пацієнта</th>
-            <th>Дата народження</th>
-            <th>Вага (кг)</th>
-            <th>Розмір взуття</th>
-            <th>Діагноз / примітки</th>
-            <th>Дії (ActionResult)</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-                <tr>
-                    <td>@item.Id</td>
-                    <td>@item.FullName</td>
-                    <td>@item.DateOfBirth.ToString("dd.MM.yyyy")</td>
-                    <td>@item.WeightKg</td>
-                    <td>@item.ShoeSize</td>
-                    <td>@item.DiagnosisNotes</td>
-                    <td>
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Картка (View)</a>
-                        <a asp-action="GetJson" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">JSON</a>
-                        <a asp-action="ExportCard" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark">Файл (.txt)</a>
-                    </td>
-                </tr>
-        }
-    </tbody>
-</table>
+@{
+    await Html.RenderPartialAsync("_PatientsTable", Model);
+}
+
+@section FooterInfo {
+    <span class="ms-3 text-info">| Реєстр Step Lab (записів: @ViewData["TotalCount"], оновлено @DateTime.Now.ToShortDateString())</span>
+}
