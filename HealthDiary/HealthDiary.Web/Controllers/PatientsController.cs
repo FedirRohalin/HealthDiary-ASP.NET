@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using HealthDiary.Data.Interfaces;
 using HealthDiary.Data.Models;
+using HealthDiary.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,10 +17,13 @@ namespace HealthDiary.Web.Controllers
             _repository = repository;
         }
 
-        // 1. GET-запит із примітивними параметрами фільтрації (?search=...&minShoeSize=...)
+        // 1. GET-запит із фільтрацією та пагінацією (?search=...&minShoeSize=...&page=1&pageSize=3)
         [HttpGet]
-        public IActionResult Index(string? search, double? minShoeSize)
+        public async Task<IActionResult> Index(string? search, double? minShoeSize, int page = 1, int pageSize = 3)
         {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 3;
+
             var query = _repository.ReadAll<Patient>();
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -32,14 +36,17 @@ namespace HealthDiary.Web.Controllers
                 query = query.Where(p => p.ShoeSize >= minShoeSize.Value);
             }
 
+            query = query.OrderBy(p => p.Id);
+
+            var paginatedPatients = await PaginatedList<Patient>.CreateAsync(query, page, pageSize);
+
             ViewData["Search"] = search;
             ViewData["MinShoeSize"] = minShoeSize;
-
-            var patients = query.ToList();
+            ViewData["PageSize"] = pageSize;
             ViewBag.PageTitle = "Реєстр пацієнтів (Step Lab)";
-            ViewData["TotalCount"] = patients.Count;
+            ViewData["TotalCount"] = paginatedPatients.TotalItems;
 
-            return View(patients);
+            return View(paginatedPatients);
         }
 
         // 2. GET-запит із примітивним параметром int? id + різні результати дій (BadRequest, NotFound, View)
