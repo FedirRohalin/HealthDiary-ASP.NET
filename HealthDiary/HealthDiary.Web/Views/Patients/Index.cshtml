@@ -1,4 +1,4 @@
-﻿@model IEnumerable<HealthDiary.Data.Models.Patient>
+﻿@model HealthDiary.Web.ViewModels.PaginatedList<HealthDiary.Data.Models.Patient>
 
 @{
     ViewData["Title"] = ViewBag.PageTitle;
@@ -12,13 +12,59 @@
     <form asp-action="Index" method="get" class="d-flex gap-2">
         <input type="text" name="search" value="@ViewData["Search"]" class="form-control" placeholder="ПІБ або діагноз..." />
         <input type="number" step="0.5" name="minShoeSize" value="@ViewData["MinShoeSize"]" class="form-control" placeholder="Мін. розмір" style="width: 140px;" />
-        <button type="submit" class="btn btn-outline-primary">Фільтр (GET)</button>
+        <select name="pageSize" class="form-select" style="width: 120px;" title="Записів на сторінці">
+            <option value="2" selected="@((int?)ViewData["PageSize"] == 2)">По 2</option>
+            <option value="3" selected="@((int?)ViewData["PageSize"] == 3)">По 3</option>
+            <option value="5" selected="@((int?)ViewData["PageSize"] == 5)">По 5</option>
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Фільтр</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Скинути</a>
     </form>
 </div>
 
 @{
     await Html.RenderPartialAsync("_PatientsTable", Model);
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Навігація сторінками" class="d-flex justify-content-between align-items-center mt-3">
+        <div class="text-muted">
+            Сторінка <strong>@Model.PageIndex</strong> із <strong>@Model.TotalPages</strong> (всього записів: @Model.TotalItems)
+        </div>
+
+        <ul class="pagination mb-0">
+            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(Model.PageIndex - 1)"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-search="@ViewData["Search"]"
+                   asp-route-minShoeSize="@ViewData["MinShoeSize"]">Попередня</a>
+            </li>
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-search="@ViewData["Search"]"
+                       asp-route-minShoeSize="@ViewData["MinShoeSize"]">@i</a>
+                </li>
+            }
+
+            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(Model.PageIndex + 1)"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-search="@ViewData["Search"]"
+                   asp-route-minShoeSize="@ViewData["MinShoeSize"]">Наступна</a>
+            </li>
+        </ul>
+    </nav>
 }
 
 @section FooterInfo {
