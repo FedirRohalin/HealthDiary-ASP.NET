@@ -1,0 +1,35 @@
+﻿@model IEnumerable<HealthDiary.Data.Models.Patient>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Id)</th>
+            <th>ПІБ пацієнта</th>
+            <th>Дата народження</th>
+            <th>Вага (кг)</th>
+            <th>Розмір взуття</th>
+            <th>Діагноз / примітки</th>
+            <th>Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                <td>@Html.DisplayFor(modelItem => item.FullName)</td>
+                <td>@item.DateOfBirth.ToString("dd.MM.yyyy")</td>
+                <td>@Html.DisplayFor(modelItem => item.WeightKg)</td>
+                <td>@Html.DisplayFor(modelItem => item.ShoeSize)</td>
+                <td>@Html.DisplayFor(modelItem => item.DiagnosisNotes)</td>
+                <td>
+                    <a href="@Url.Action("Details", "Patients", new { id = item.Id })" class="btn btn-sm btn-info">Картка</a>
+                    <a href="@Url.Action("Edit", "Patients", new { id = item.Id })" class="btn btn-sm btn-warning">Редагувати</a>
+                    <a href="@Url.Action("Delete", "Patients", new { id = item.Id })" class="btn btn-sm btn-danger">Видалити</a>
+                    <a href="@Url.Action("GetJson", "Patients", new { id = item.Id })" class="btn btn-sm btn-secondary">JSON</a>
+                    <a href="@Url.Action("ExportCard", "Patients", new { id = item.Id })" class="btn btn-sm btn-outline-dark">.txt</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
